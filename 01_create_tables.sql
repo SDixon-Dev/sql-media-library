@@ -3,6 +3,13 @@ GO
 
 -- Drop in reverse order of creation: a table can't be dropped while another
 -- table still points at it. New tables' drops go above these lines.
+
+DROP TABLE IF EXISTS film_crew;
+DROP TABLE IF EXISTS film_cast;
+DROP TABLE IF EXISTS film_genre;
+DROP TABLE IF EXISTS release;
+DROP TABLE IF EXISTS version;
+
 DROP TABLE IF EXISTS box_set;
 DROP TABLE IF EXISTS person;
 DROP TABLE IF EXISTS genre;
@@ -50,3 +57,55 @@ box_set_id INT IDENTITY(1,1) NOT NULL,
 box_set_name NVARCHAR(200) NOT NULL,
 CONSTRAINT pk_box_set PRIMARY KEY (box_set_id)
 ); 
+
+CREATE TABLE version(
+version_id INT IDENTITY(1,1) NOT NULL,
+film_id INT NOT NULL,
+version_name NVARCHAR(100) NOT NULL,
+runtime_minutes SMALLINT NOT NULL,
+version_year SMALLINT NULL,
+CONSTRAINT pk_version PRIMARY KEY (version_id),
+CONSTRAINT fk_version_film FOREIGN KEY (film_id) REFERENCES film (film_id)
+);
+
+CREATE TABLE release(
+release_id INT IDENTITY(1,1) NOT NULL,
+film_id INT NOT NULL,
+box_set_id INT NULL,
+packaging NVARCHAR(50) NULL,
+region NVARCHAR(20) NULL,
+publisher NVARCHAR(50) NULL,
+location NVARCHAR(100) NULL,
+CONSTRAINT pk_release PRIMARY KEY (release_id),
+CONSTRAINT fk_release_film FOREIGN KEY (film_id) REFERENCES film (film_id),
+CONSTRAINT fk_release_box_set FOREIGN KEY (box_set_id) REFERENCES box_set (box_set_id)
+);
+
+CREATE TABLE film_genre(
+film_id INT NOT NULL,
+genre_id INT NOT NULL,
+CONSTRAINT pk_film_genre PRIMARY KEY (film_id, genre_id),
+CONSTRAINT fk_film_genre_film FOREIGN KEY (film_id) REFERENCES film (film_id),
+CONSTRAINT fk_film_genre_genre FOREIGN KEY (genre_id) REFERENCES genre (genre_id)
+);
+
+CREATE TABLE film_cast(
+film_cast_id INT IDENTITY(1,1) NOT NULL,
+film_id INT NOT NULL,
+person_id INT NOT NULL,
+character_name NVARCHAR(100) NULL,
+billing_order SMALLINT NULL,
+CONSTRAINT pk_film_cast PRIMARY KEY (film_cast_id),
+CONSTRAINT fk_film_cast_film FOREIGN KEY (film_id) REFERENCES film (film_id),
+CONSTRAINT fk_film_cast_person FOREIGN KEY (person_id) REFERENCES person (person_id)
+);
+
+CREATE TABLE film_crew(
+film_crew_id INT IDENTITY(1,1) NOT NULL,
+film_id INT NOT NULL,
+person_id INT NOT NULL,
+job NVARCHAR(100) NULL,
+CONSTRAINT pk_film_crew PRIMARY KEY (film_crew_id),
+CONSTRAINT fk_film_crew_film FOREIGN KEY (film_id) REFERENCES film (film_id),
+CONSTRAINT fk_film_crew_person FOREIGN KEY (person_id) REFERENCES person (person_id)
+);
