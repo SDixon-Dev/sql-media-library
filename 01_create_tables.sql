@@ -4,6 +4,9 @@ GO
 -- Drop in reverse order of creation: a table can't be dropped while another
 -- table still points at it. New tables' drops go above these lines.
 
+DROP TABLE IF EXISTS release_version;
+DROP TABLE IF EXISTS version_ratio;
+
 DROP TABLE IF EXISTS film_crew;
 DROP TABLE IF EXISTS film_cast;
 DROP TABLE IF EXISTS film_genre;
@@ -108,4 +111,24 @@ job NVARCHAR(100) NULL,
 CONSTRAINT pk_film_crew PRIMARY KEY (film_crew_id),
 CONSTRAINT fk_film_crew_film FOREIGN KEY (film_id) REFERENCES film (film_id),
 CONSTRAINT fk_film_crew_person FOREIGN KEY (person_id) REFERENCES person (person_id)
+);
+
+CREATE TABLE version_ratio(
+version_id INT NOT NULL,
+aspect_ratio_id INT NOT NULL,
+CONSTRAINT pk_version_ratio PRIMARY KEY (version_id, aspect_ratio_id),
+CONSTRAINT fk_version_ratio_version FOREIGN KEY (version_id) REFERENCES version (version_id),
+CONSTRAINT fk_version_ratio_aspect_ratio FOREIGN KEY (aspect_ratio_id) REFERENCES aspect_ratio (aspect_ratio_id)
+);
+
+CREATE TABLE release_version(
+release_id INT NOT NULL,
+version_id INT NOT NULL,
+format_id INT NOT NULL,
+is_3d BIT NOT NULL,
+
+CONSTRAINT pk_release_version PRIMARY KEY (version_id, release_id, format_id, is_3d),
+CONSTRAINT fk_release_version_version FOREIGN KEY (version_id) REFERENCES version (version_id),
+CONSTRAINT fk_release_version_release FOREIGN KEY (release_id) REFERENCES release (release_id),
+CONSTRAINT fk_release_version_format FOREIGN KEY (format_id) REFERENCES format (format_id),
 );
